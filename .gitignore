@@ -24,10 +24,12 @@ wheels/
 venv/
 env/
 ENV/
+ven/
 
 # Environment variables
 .env
 .env.local
+.ven
 
 # IDE
 .vscode/

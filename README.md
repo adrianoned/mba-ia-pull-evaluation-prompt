@@ -12,6 +12,20 @@ Você deve entregar um software capaz de:
 
 ---
 
+## Sumário
+
+- [Exemplo no CLI](#exemplo-no-cli)
+- [Tecnologias obrigatórias](#tecnologias-obrigat%C3%B3rias)
+- [Requisitos](#requisitos)
+- [Estrutura obrigatória do projeto](#estrutura-obrigat%C3%B3ria-do-projeto)
+- [Como Executar](#como-executar)
+- [Técnicas Aplicadas](#t%C3%A9cnicas-aplicadas)
+- [Resultados Finais](#resultados-finais)
+- [Evidências no LangSmith](#evid%C3%AAncias-no-langsmith)
+- [Checklist](#checklist)
+
+---
+
 ## Exemplo no CLI
 
 **Exemplo de prompt RUIM (v1) — apenas ilustrativo, para você entender o ponto de partida:**
@@ -334,3 +348,210 @@ python src/evaluate.py
 - **Não altere os datasets de avaliação** - apenas os prompts em `prompts/bug_to_user_story_v2.yml`
 - **Itere, itere, itere** - é normal precisar de 3-5 iterações para atingir 0.8 em todas as métricas
 - **Documente seu processo** - a jornada de otimização é tão importante quanto o resultado final
+
+---
+
+## Técnicas Aplicadas
+
+Foram aplicadas **5 técnicas avançadas de Prompt Engineering** em combinação sinérgica:
+
+### 1. Role Prompting — Persona do Senior PM
+
+```
+Você é um Senior Product Manager com 10+ anos convertendo bugs em user stories.
+Seu estilo: direto, empático, conciso — escreve para engenheiros e stakeholders.
+```
+
+**Por que funciona:** Estabelece autoridade, tom profissional e domínio específico. O modelo adota um padrão de qualidade consistente para todas as respostas, melhorando **Precision** e **Clarity**.
+
+### 2. Chain of Thought (CoT) — Análise em 4 Passos
+
+```
+1. O bug: Comportamento atual vs esperado. Preserve na totalidade os números e valores.
+2. O usuário: Quem é afetado? Que necessidade está bloqueada?
+3. O teste: Como saberemos que foi corrigido?
+4. A complexidade: Simples, Médio ou Complexo?
+```
+
+**Por que funciona:** Raciocínio estruturado evita omissões. Instruir o modelo a "pensar passo a passo" antes de escrever reduz erros e melhora **Correctness** e **F1-Score**.
+
+### 3. Skeleton of Thought (SoT) — Estrutura Consistente
+
+```
+## [Título]
+Como um [usuário], eu quero [ação], para que [benefício].
+### Contexto → ### Critérios de Aceitação → ### Notas Técnicas → ### Edge Cases
+```
+
+**Por que funciona:** Força output em seções previsíveis — título, descrição, contexto, critérios. Seções condicionais (Notas Técnicas, Edge Cases) apenas quando o bug as justifica. Melhora **Clarity** e **F1-Score**.
+
+### 4. Few-shot Learning — 3 Exemplos Progressivos
+
+| Exemplo | Tipo | Complexidade | O que ensina |
+|---------|------|-------------|--------------|
+| 1 | UI/UX — Botão não funciona | Simples | Output enxuto: título + descrição + critérios |
+| 2 | Validação — Email sem @ | Médio | Adicionar Notas Técnicas + Edge Cases quando relevante |
+| 3 | Performance — Dashboard lento | Complexo | Output completo: contexto técnico, métricas, cache, índices |
+
+**Por que funciona:** O modelo aprende o padrão por exemplos concretos de entrada/saída, adaptando o nível de detalhe à complexidade do bug. É a técnica de maior impacto — melhora **todas as métricas**.
+
+### 5. Given-When-Then (BDD/Gherkin) — Critérios Testáveis
+
+```
+- Dado que [pré-condição concreta]
+- Quando [ação do usuário]
+- Então [resultado observável]
+```
+
+**Por que funciona:** Formato industrial padrão para critérios de aceitação. Produz saída testável, clara e profissional. Melhora **Correctness** e **Precision**.
+
+---
+
+## Resultados Finais
+
+- **Prompt avaliado:** `adrianoned/bug_to_user_story_v2`
+- **Dashboard LangSmith (público):** [LINK PÚBLICO](https://smith.langchain.com/o/9373adeb-2264-45d8-8b68-6dafc9ede339/dashboards/projects/ecbc3f73-5313-4be6-8c7c-b8c64f95e510)
+- **Status final:** ✅ Aprovado — todas as métricas >= 0.8
+- **Média geral:** 0.8712
+
+### Métricas finais
+
+| Métrica | Valor | Situação |
+|---|---:|---|
+| Helpfulness | 0.89 | ✓ |
+| Correctness | 0.86 | ✓ |
+| F1-Score | 0.81 | ✓ |
+| Clarity | 0.89 | ✓ |
+| Precision | 0.90 | ✓ |
+
+### Resumo da avaliação
+
+- Prompts avaliados: 1
+- Aprovados: 1
+- Reprovados: 0
+
+### Comparação: Prompt v1 vs v2
+
+| Característica | v1 (Original) | v2 (Otimizado) |
+|---|---|---|
+| Persona | "Você é um assistente" | Senior PM com 10+ anos |
+| Instruções | "Analise o relato de bug" | 4 passos CoT + checklist |
+| Exemplos | Nenhum | 3 exemplos progressivos |
+| Formato de saída | Livre | SoT com 4-6 seções |
+| Critérios | Não especificado | Given-When-Then (BDD) |
+| Edge cases | Não mencionado | Seção dedicada |
+| Regras | Nenhuma | ⚠️ NÃO / ✅ SEMPRE |
+| Terminologia | Genérica | Preservar termos originais do bug |
+
+---
+
+## Tecnologias
+
+- **Linguagem:** Python 3.9+
+- **Framework:** LangChain
+- **Plataforma:** LangSmith (Prompt Hub + Evaluation)
+- **LLMs:** OpenAI (gpt-4o-mini / gpt-4o) e Google Gemini (gemini-2.5-flash)
+- **Formato:** YAML para prompts, JSONL para datasets
+
+---
+
+## Pré-requisitos
+
+1. Python 3.9+ instalado
+2. Conta no [LangSmith](https://smith.langchain.com/)
+3. API Key da [OpenAI](https://platform.openai.com/api-keys) ou [Google AI Studio](https://aistudio.google.com/app/apikey)
+
+### Configuração do Ambiente
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+Copie `.env.example` para `.env` e preencha com suas credenciais:
+
+```env
+LANGSMITH_API_KEY=lsv2_pt_...
+USERNAME_LANGSMITH_HUB=seu_username
+LLM_PROVIDER=openai
+LLM_MODEL=gpt-4o-mini
+EVAL_MODEL=gpt-4o
+OPENAI_API_KEY=sk-...
+```
+
+---
+
+## Como Executar
+
+### Fase 1: Pull do prompt inicial
+
+```bash
+python src/pull_prompts.py
+```
+
+Puxa o prompt `leonanluppi/bug_to_user_story_v1` do LangSmith Hub e salva em `prompts/bug_to_user_story_v1.yml`.
+
+### Fase 2: Validar prompt otimizado
+
+```bash
+pytest tests/test_prompts.py -v
+```
+
+Executa 6 testes de validação estrutural. Resultado esperado: **6/6 PASSED**.
+
+### Fase 3: Push do prompt otimizado
+
+```bash
+python src/push_prompts.py
+```
+
+Publica `prompts/bug_to_user_story_v2.yml` no LangSmith Hub como `{seu_username}/bug_to_user_story_v2`.
+
+### Fase 4: Avaliação
+
+```bash
+python src/evaluate.py
+```
+
+Avalia o prompt contra o dataset de 15 exemplos usando 5 métricas. Critério de aprovação: **todas as métricas ≥ 0.8**.
+
+### Fase 5: Iteração (se necessário)
+
+Se alguma métrica ficar abaixo de 0.8:
+1. Editar `prompts/bug_to_user_story_v2.yml`
+2. `python src/push_prompts.py`
+3. `python src/evaluate.py`
+4. Repetir até aprovação
+
+---
+
+### Screenshots / Evidências no LangSmith
+
+![Avaliação do prompt](assets/image.png)
+
+![Resumo dos resultados](assets/image-1.png)
+
+![Dashboard / run detail](assets/image-2.png)
+
+![Tracing LangSmith](assets/image-3.png)
+
+> As imagens acima mostram a avaliação final e o tracing de execução no LangSmith.
+
+- Dataset de avaliação com 15 exemplos:
+  - https://smith.langchain.com/o/9373adeb-2264-45d8-8b68-6dafc9ede339/datasets/d09531b7-0255-41cc-8a3f-ad939e44da19?tab=1
+
+- Traces públicos:
+  - [Trace 1](https://smith.langchain.com/public/8822d58c-c058-40ba-9b95-81c8ea46a40b/r/bcd4cf76-2769-4e9e-b44e-2f94b65f07c9)
+
+  - [Trace 2](https://smith.langchain.com/public/cf5524b8-6210-4d99-9a80-c8ef2d42ff24/r/c442c461-112a-417d-8c77-fc535c555277)
+
+  - [Trace 3](https://smith.langchain.com/public/a6a6d875-9a4a-41f1-8fc9-a30b6eff48ef/r/5ec671bf-91ea-4123-961d-ddd39cbe45e8)
+
+- Runs relevantes:
+  - https://smith.langchain.com/o/9373adeb-2264-45d8-8b68-6dafc9ede339/projects/p/ecbc3f73-5313-4be6-8c7c-b8c64f95e510?timeModel=%7B%22duration%22%3A%221d%22%7D&runview=runs&searchModel=%7B%22traceFilter%22%3A%22%22%2C%22treeFilter%22%3A%22%22%7D&custom_run_filter_view_id=09958270-d423-45eb-9b6e-2ea307fa620a
+
+- Visualização de Traces:
+  - http://smith.langchain.com/o/9373adeb-2264-45d8-8b68-6dafc9ede339/projects/p/ecbc3f73-5313-4be6-8c7c-b8c64f95e510?timeModel=%7B%22duration%22%3A%221d%22%7D&runview=traces&searchModel=%7B%22filter%22%3A%22eq%28is_root%2C+true%29%22%2C%22traceFilter%22%3A%22%22%2C%22treeFilter%22%3A%22%22%7D&custom_run_filter_view_id=09958270-d423-45eb-9b6e-2ea307fa620a
+
+---
